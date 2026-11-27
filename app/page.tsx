@@ -1,69 +1,92 @@
-import Image from "next/image";
+import Link from "next/link";
+
+const roles = [
+  {
+    name: "ADMIN",
+    color: "from-purple-500 to-purple-700",
+    desc: "Toàn quyền hệ thống: quản lý nhân sự nội bộ, cấu hình và thao tác trên mọi hồ sơ ứng viên.",
+  },
+  {
+    name: "HR",
+    color: "from-emerald-500 to-emerald-700",
+    desc: "Quản lý tin tuyển dụng, xem và cập nhật trạng thái hồ sơ ứng viên, xem mức lương kỳ vọng.",
+  },
+  {
+    name: "INTERVIEWER",
+    color: "from-amber-500 to-amber-700",
+    desc: "Xem danh sách ứng viên được phân công và ghi nhận đánh giá sau phỏng vấn.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
+      {/* Header */}
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+        <div className="flex items-center gap-2">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">
+            RP
+          </div>
+          <span className="font-semibold text-slate-800">
+            Recruitment Portal
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <Link
+          href="/login"
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+        >
+          Đăng nhập
+        </Link>
+      </header>
+
+      <section className="mx-auto max-w-4xl px-6 pb-20 pt-12 text-center">
+        <span className="inline-block rounded-full bg-slate-900/5 px-4 py-1 text-xs font-medium tracking-wide text-slate-600">
+          CỔNG QUẢN TRỊ TUYỂN DỤNG NỘI BỘ
+        </span>
+        <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+          Quản lý tuyển dụng,{" "}
+          <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            đúng người, đúng quyền
+          </span>
+        </h1>
+        <p className="mx-auto mt-5 max-w-2xl text-base text-slate-500 sm:text-lg">
+          Một hệ thống duy nhất cho Admin, HR và Interviewer — mỗi vai trò chỉ
+          thấy đúng những gì cần thiết, dữ liệu ứng viên luôn được bảo vệ.
+        </p>
+        <div className="mt-8 flex justify-center gap-3">
+          <Link
+            href="/login"
+            className="rounded-md bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Bắt đầu đăng nhập
+          </Link>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* Roles */}
+      <section className="mx-auto max-w-6xl px-6 pb-20">
+        <h2 className="mb-8 text-center text-xl font-semibold text-slate-800">
+          Ba vai trò, ba góc nhìn
+        </h2>
+        <div className="grid gap-6 sm:grid-cols-3">
+          {roles.map((r) => (
+            <div
+              key={r.name}
+              className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-100"
+            >
+              <div className={`h-1.5 w-full bg-gradient-to-r ${r.color}`} />
+              <div className="p-6">
+                <h3 className="text-sm font-bold tracking-wide text-slate-800">
+                  {r.name}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                  {r.desc}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }
