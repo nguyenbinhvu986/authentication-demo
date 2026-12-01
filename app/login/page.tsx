@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
 import { login, fetchMe } from "../../components/API";
 import { setUser } from "../../components/AuthSlice";
+import { saveAuth } from "../../components/authStorage";
 import { roleMap } from "../../types/User";
 
 const demoAccounts = [
@@ -16,6 +17,7 @@ const demoAccounts = [
 export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const dispatch = useDispatch();
@@ -40,7 +42,7 @@ export default function LoginPage() {
         refreshToken: data.refreshToken,
       };
       dispatch(setUser(authUser));
-      localStorage.setItem("auth", JSON.stringify(authUser));
+      saveAuth(authUser, rememberMe);
       router.replace("/dashboard");
     } catch {
       setError("Sai tai khoan hoac mat khau");
@@ -90,6 +92,14 @@ export default function LoginPage() {
             onChange={(event) => setPassword(event.target.value)}
             className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
           />
+          <label className="flex items-center gap-2 text-sm text-gray-600">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(event) => setRememberMe(event.target.checked)}
+            />
+            Ghi nhớ đăng nhập
+          </label>
           <button
             type="submit"
             disabled={loading}

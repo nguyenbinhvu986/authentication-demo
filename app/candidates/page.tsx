@@ -19,7 +19,7 @@ export default function CandidatesPage() {
 
   useEffect(() => {
     if (!user) return;
-    fetchUsers(user.accessToken)
+    fetchUsers()
       .then(setUsers)
       .finally(() => setLoading(false));
   }, [user]);

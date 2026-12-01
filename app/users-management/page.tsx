@@ -19,7 +19,7 @@ export default function UsersManagementPage() {
 
   useEffect(() => {
     if (!user || !allowed) return;
-    fetchUsers(user.accessToken)
+    fetchUsers()
       .then(setUsers)
       .finally(() => setLoading(false));
   }, [user, allowed]);

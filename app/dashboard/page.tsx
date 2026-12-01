@@ -14,7 +14,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!user) return;
-    fetchUsers(user.accessToken)
+    fetchUsers()
       .then(setUsers)
       .finally(() => setLoading(false));
   }, [user]);
