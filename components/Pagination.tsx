@@ -1,10 +1,17 @@
-export function getPageList(page: number, totalPages: number): (number | "...")[] {
+export function getPageList(
+  page: number,
+  totalPages: number,
+): (number | "...")[] {
   const pages: (number | "...")[] = [];
   const add = (p: number | "...") => pages.push(p);
 
   add(1);
   if (page > 3) add("...");
-  for (let p = Math.max(2, page - 1); p <= Math.min(totalPages - 1, page + 1); p++) {
+  for (
+    let p = Math.max(2, page - 1);
+    p <= Math.min(totalPages - 1, page + 1);
+    p++
+  ) {
     add(p);
   }
   if (page < totalPages - 2) add("...");
@@ -61,7 +68,7 @@ export default function Pagination({
             >
               {p}
             </button>
-          )
+          ),
         )}
         <button
           onClick={() => onChange(Math.min(totalPages, page + 1))}

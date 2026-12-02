@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "./Store";
+import { logout } from "./AuthSlice";
+import { clearAuth } from "./authStorage";
 import { AppRole } from "../types/User";
 
 interface NavItem {
@@ -36,6 +38,13 @@ const roleBadge: Record<string, string> = {
 export default function Navbar() {
   const user = useSelector((state: RootState) => state.auth.user);
   const pathname = usePathname();
+  const dispatch = useDispatch();
+
+  // Xóa storage trước: các tab khác nhận sự kiện "storage" và tự đăng xuất theo
+  function handleLogout() {
+    clearAuth();
+    dispatch(logout());
+  }
 
   if (!user) return null;
 
@@ -64,11 +73,20 @@ export default function Navbar() {
         })}
       </nav>
 
-      <span
-        className={`rounded-full px-3 py-1 text-xs font-semibold ${roleBadge[user.role]}`}
-      >
-        {user.firstName} · {user.role}
-      </span>
+      <div className="flex items-center gap-3">
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${roleBadge[user.role]}`}
+        >
+          {user.firstName} · {user.role}
+        </span>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+        >
+          Đăng xuất
+        </button>
+      </div>
     </div>
   );
 }

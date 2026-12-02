@@ -1,6 +1,6 @@
 import axios from "axios";
 import { DummyUser } from "../types/User";
-import { loadAuth, updateTokens } from "./authStorage";
+import { expireSession, loadAuth, updateTokens } from "./authStorage";
 
 const BASE_URL = "https://dummyjson.com";
 
@@ -9,16 +9,18 @@ export const api = axios.create({ baseURL: BASE_URL });
 const isAuthEndpoint = (url = "") =>
   url === "/auth/login" || url === "/auth/refresh";
 
-// Gắn token mới nhất trong storage nếu request chưa tự truyền token
 api.interceptors.request.use((config) => {
   const accessToken = loadAuth()?.accessToken;
-  if (accessToken && !isAuthEndpoint(config.url) && !config.headers.Authorization) {
+  if (
+    accessToken &&
+    !isAuthEndpoint(config.url) &&
+    !config.headers.Authorization
+  ) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
   return config;
 });
 
-// Các request cùng nhận 401 dùng chung một lần refresh
 let refreshPromise: Promise<string> | null = null;
 
 async function refreshAccessToken(): Promise<string> {
@@ -42,9 +44,24 @@ api.interceptors.response.use(undefined, async (error) => {
     throw error;
   }
   original._retried = true;
-  refreshPromise ??= refreshAccessToken().finally(() => {
-    refreshPromise = null;
-  });
+
+  // Token trong storage đã được request khác làm mới: chỉ cần dùng lại, không refresh thêm
+  const current = loadAuth()?.accessToken;
+  if (current && original.headers.Authorization !== `Bearer ${current}`) {
+    original.headers.Authorization = `Bearer ${current}`;
+    return api(original);
+  }
+
+  refreshPromise ??= refreshAccessToken()
+    .catch((refreshError) => {
+      // Chỉ hủy phiên khi server từ chối refresh token (4xx), không phải lỗi mạng/5xx
+      const status = refreshError.response?.status;
+      if (status >= 400 && status < 500) expireSession();
+      throw refreshError;
+    })
+    .finally(() => {
+      refreshPromise = null;
+    });
   original.headers.Authorization = `Bearer ${await refreshPromise}`;
   return api(original);
 });

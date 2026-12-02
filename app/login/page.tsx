@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "../../components/Store";
 import { login, fetchMe } from "../../components/API";
 import { setUser } from "../../components/AuthSlice";
 import { saveAuth } from "../../components/authStorage";
@@ -22,6 +23,9 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const dispatch = useDispatch();
   const router = useRouter();
+  const sessionExpired = useSelector(
+    (state: RootState) => state.auth.sessionExpired,
+  );
 
   async function handleLogin(u: string, p: string) {
     setLoading(true);
@@ -29,7 +33,8 @@ export default function LoginPage() {
     try {
       const data = await login(u, p);
       const me = await fetchMe(data.accessToken);
-      const mappedRole = roleMap[me.role as keyof typeof roleMap] ?? "INTERVIEWER";
+      const mappedRole =
+        roleMap[me.role as keyof typeof roleMap] ?? "INTERVIEWER";
       const authUser = {
         id: data.id,
         username: data.username,
@@ -108,6 +113,12 @@ export default function LoginPage() {
             {loading ? "Dang dang nhap..." : "Dang nhap"}
           </button>
         </form>
+
+        {sessionExpired && !error && (
+          <p className="mt-4 text-center text-sm text-amber-600">
+            Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại
+          </p>
+        )}
 
         {error && (
           <p className="mt-4 text-center text-sm text-red-600">{error}</p>
