@@ -1,6 +1,27 @@
 export type DummyRole = "admin" | "moderator" | "user";
 export type AppRole = "ADMIN" | "HR" | "INTERVIEWER";
 
+export type Permission =
+  | "candidate:read"
+  | "candidate:update"
+  | "candidate:delete"
+  | "candidate:salary:view"
+  | "candidate:interview:note"
+  | "user:manage";
+
+// Quyền của từng role theo đề bài
+export const rolePermissions: Record<AppRole, Permission[]> = {
+  ADMIN: [
+    "candidate:read",
+    "candidate:update",
+    "candidate:delete",
+    "candidate:salary:view",
+    "user:manage",
+  ],
+  HR: ["candidate:read", "candidate:update", "candidate:salary:view"],
+  INTERVIEWER: ["candidate:read", "candidate:interview:note"],
+};
+
 export const roleMap: Record<DummyRole, AppRole> = {
   admin: "ADMIN",
   moderator: "HR",

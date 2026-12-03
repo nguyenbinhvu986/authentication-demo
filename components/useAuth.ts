@@ -17,7 +17,11 @@ export function useAuth({ allowedRoles }: UseAuthOptions = {}) {
   const allowed = !allowedRoles || (!!user && allowedRoles.includes(user.role));
 
   useEffect(() => {
-    if (!user) router.push("/login");
+    if (!user) {
+      // Nhớ trang đang vào để quay lại sau khi đăng nhập
+      const target = window.location.pathname + window.location.search;
+      router.push(`/login?redirect=${encodeURIComponent(target)}`);
+    }
     else if (!allowed) router.replace("/403");
   }, [user, allowed, router]);
 

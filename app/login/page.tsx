@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../components/Store";
@@ -15,6 +15,14 @@ const demoAccounts = [
   { label: "Interviewer", username: "averyp", password: "averyppass" },
 ];
 
+// Trang cần quay lại sau khi đăng nhập; chỉ nhận đường dẫn nội bộ để tránh chuyển sang site khác
+function getRedirectTarget() {
+  const target = new URLSearchParams(window.location.search).get("redirect");
+  const isInternal =
+    !!target && target.startsWith("/") && !target.startsWith("//");
+  return isInternal && !target.startsWith("/login") ? target : "/dashboard";
+}
+
 export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -26,6 +34,12 @@ export default function LoginPage() {
   const sessionExpired = useSelector(
     (state: RootState) => state.auth.sessionExpired,
   );
+  const user = useSelector((state: RootState) => state.auth.user);
+
+  // Đã đăng nhập (kể cả vừa đăng nhập xong) thì rời khỏi trang login
+  useEffect(() => {
+    if (user) router.replace(getRedirectTarget());
+  }, [user, router]);
 
   async function handleLogin(u: string, p: string) {
     setLoading(true);
@@ -48,13 +62,14 @@ export default function LoginPage() {
       };
       dispatch(setUser(authUser));
       saveAuth(authUser, rememberMe);
-      router.replace("/dashboard");
     } catch {
       setError("Sai tai khoan hoac mat khau");
     } finally {
       setLoading(false);
     }
   }
+
+  if (user) return null;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4">

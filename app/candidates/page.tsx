@@ -5,17 +5,17 @@ import { useAuth } from "../../components/useAuth";
 import { fetchUsers } from "../../components/API";
 import Navbar from "../../components/Navbar";
 import Pagination from "../../components/Pagination";
-import CandidateDetailModal from "../../components/candidates/CandidateDetailModal";
-import { Candidate, DummyUser, maskEmail, maskPhone, toCandidate } from "../../types/User";
+import { usePermission } from "../../components/usePermission";
+import { DummyUser, maskEmail, maskPhone, toCandidate } from "../../types/User";
 
 const PAGE_SIZE = 12;
 
 export default function CandidatesPage() {
   const { user } = useAuth();
+  const can = usePermission();
   const [users, setUsers] = useState<DummyUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<Candidate | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -37,6 +37,8 @@ export default function CandidatesPage() {
   const startIndex = (page - 1) * PAGE_SIZE;
   const pageItems = candidates.slice(startIndex, startIndex + PAGE_SIZE);
   const canManage = user.role === "ADMIN" || user.role === "HR";
+  // Cột Thao tác chỉ hiện với vai trò có nút để bấm (Interviewer không có cột này)
+  const showActions = can("candidate:update") || can("candidate:delete");
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -54,7 +56,8 @@ export default function CandidatesPage() {
               <th className="px-4 py-3">Email</th>
               <th className="px-4 py-3">SĐT</th>
               {canManage && <th className="px-4 py-3">Địa chỉ</th>}
-              <th className="px-4 py-3">Thao tác</th>
+              <th className="px-4 py-3">Mức lương kỳ vọng</th>
+              {showActions && <th className="px-4 py-3">Thao tác</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -80,26 +83,25 @@ export default function CandidatesPage() {
                   {canManage ? c.phone : maskPhone(c.phone)}
                 </td>
                 {canManage && <td className="px-4 py-2 text-gray-500">{c.address}</td>}
-                <td className="px-4 py-2 space-x-2">
-                  <button
-                    onClick={() => setSelected(c)}
-                    className="rounded bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"
-                  >
-                    {canManage ? "Xem chi tiết" : "Xem hồ sơ rút gọn"}
-                  </button>
-                  {canManage && (
-                    <>
+                <td className="px-4 py-2 text-gray-500">
+                  {can("candidate:salary:view")
+                    ? `${c.expectedSalary.toLocaleString("vi-VN")} đ`
+                    : "*** (Bảo mật)"}
+                </td>
+                {showActions && (
+                  <td className="px-4 py-2 space-x-2">
+                    {can("candidate:update") && (
                       <button className="rounded bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-200">
                         Đổi trạng thái
                       </button>
-                      {user.role === "ADMIN" && (
-                        <button className="rounded bg-red-100 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-200">
-                          Xóa
-                        </button>
-                      )}
-                    </>
-                  )}
-                </td>
+                    )}
+                    {can("candidate:delete") && (
+                      <button className="rounded bg-red-100 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-200">
+                        Xóa
+                      </button>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -112,14 +114,6 @@ export default function CandidatesPage() {
         total={candidates.length}
         onChange={setPage}
       />
-
-      {selected && (
-        <CandidateDetailModal
-          candidate={selected}
-          canManage={canManage}
-          onClose={() => setSelected(null)}
-        />
-      )}
     </div>
   );
 }

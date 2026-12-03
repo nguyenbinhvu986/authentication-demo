@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import { store } from "./Store";
 import { logout, sessionExpired, setUser } from "./AuthSlice";
 import { fetchMe } from "./API";
+import AuthDebugPanel from "./AuthDebugPanel";
 import {
   AUTH_KEY,
   SESSION_EXPIRED_EVENT,
@@ -65,7 +66,12 @@ function AuthBootstrap({ children }: { children: React.ReactNode }) {
       </div>
     );
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <AuthDebugPanel />
+    </>
+  );
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
